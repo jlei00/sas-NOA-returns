@@ -1,0 +1,195 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample stand-in for tmp1.dtc_returns (same column names as the project's raw extract) */
+5          libname tmp1 '.';
+NOTE: Library TMP1 assigned path=..
+6          data tmp1.dtc_returns;
+7            input LPERMNO DATADATE RET;
+8            format DATADATE yymmdd10.;
+9            datalines;
+106        ;
+107        run;
+NOTE: DATA TMP1.DTC_RETURNS
+
+NOTE: Processing inline DATALINES (96 lines)
+
+NOTE: The data set TMP1.DTC_RETURNS has 96 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+108
+109        *this program answers the questions that answer the assignment;
+110        libname tmp1 '.';
+NOTE: Library TMP1 assigned path=..
+111        run;
+112
+113        data a1; set tmp1.dtc_returns;
+114        if RET = "." then RET = 0;
+115
+116        data a2; set a1;
+NOTE: DATA WORK.A1
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      114:10
+
+NOTE: There were 96 observations read from the data set TMP1.DTC_RETURNS.
+NOTE: The data set WORK.A1 has 96 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+117        FDYEAR = year(DATADATE);
+118        MO = month(DATADATE);
+119
+120        data a3; set a2;
+NOTE: DATA WORK.A2
+
+
+NOTE: There were 96 observations read from the data set WORK.A1.
+NOTE: The data set WORK.A2 has 96 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+121
+122        proc sort; by LPERMNO DATADATE;
+NOTE: DATA WORK.A3
+
+
+NOTE: There were 96 observations read from the data set WORK.A2.
+NOTE: The data set WORK.A3 has 96 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+123
+124        data a4; set a3;
+NOTE: PROC SORT data=WORK.A3
+
+NOTE: There were 96 observations read from the data set WORK.A3.
+NOTE: The data set WORK.A3 has 96 observations and 5 variables.
+NOTE: PROC SORT statement used.
+125        keep LPERMNO RET FDYEAR MO;
+126
+127        data a5; set a4;
+NOTE: DATA WORK.A4
+
+
+NOTE: There were 96 observations read from the data set WORK.A3.
+NOTE: The data set WORK.A4 has 96 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+128        if MO = 1 then RET1 = RET;
+129        if RET1 = "." then delete;
+130        keep LPERMNO RET1 FDYEAR;
+131
+132        proc sort; by LPERMNO FDYEAR;
+NOTE: DATA WORK.A5
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      129:11
+
+NOTE: There were 96 observations read from the data set WORK.A4.
+NOTE: The data set WORK.A5 has 8 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+133        proc sort ; by LPERMNO FDYEAR;
+NOTE: PROC SORT data=WORK.A5
+
+NOTE: There were 8 observations read from the data set WORK.A5.
+NOTE: The data set WORK.A5 has 8 observations and 3 variables.
+NOTE: PROC SORT statement used.
+134        proc means; run;
+NOTE: PROC SORT data=WORK.A5
+
+NOTE: There were 8 observations read from the data set WORK.A5.
+NOTE: The data set WORK.A5 has 8 observations and 3 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+135
+136        data a6; set a3;
+137        keep LPERMNO RET LPERMNO FDYEAR;
+138
+139        data a7; set a6;
+NOTE: DATA WORK.A6
+
+
+NOTE: There were 96 observations read from the data set WORK.A3.
+NOTE: The data set WORK.A6 has 96 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+140        if MO = 2 then RET2 = RET;
+141        if RET2 = "." then delete;
+142        keep LPERMNO RET2 FDYEAR;
+143        proc sort ; by LPERMNO FDYEAR;
+NOTE: DATA WORK.A7
+
+NOTE: Variable MO is uninitialized.
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+
+NOTE: There were 96 observations read from the data set WORK.A6.
+NOTE: The data set WORK.A7 has 0 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+144
+145        data a8;
+NOTE: PROC SORT data=WORK.A7
+
+NOTE: Input data set is empty.
+NOTE: The data set WORK.A7 has 0 observations and 3 variables.
+NOTE: PROC SORT statement used.
+146        merge a5 a7;
+147        by LPERMNO FDYEAR;
+148
+149        data a9; set a8;
+NOTE: DATA WORK.A8
+
+
+NOTE: There were 8 observations read from the data set WORK.A5.
+NOTE: There were 0 observations read from the data set WORK.A7.
+NOTE: The data set WORK.A8 has 8 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+150        data a10; set a9;
+NOTE: DATA WORK.A9
+
+
+NOTE: There were 8 observations read from the data set WORK.A8.
+NOTE: The data set WORK.A9 has 8 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+151
+152        proc print data = a10 (obs = 5000); run;
+NOTE: DATA WORK.A10
+
+
+NOTE: There were 8 observations read from the data set WORK.A9.
+NOTE: The data set WORK.A10 has 8 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.A10
+
+
+NOTE: There were 8 observations read from the data set WORK.A10.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+153
+154        *create temporary files of cleaned data by year one variable at a time;
+155        data tmp1.dtc_returns_cleaned; set a10;
+156
+NOTE: DATA TMP1.DTC_RETURNS_CLEANED
+
+
+NOTE: There were 8 observations read from the data set WORK.A10.
+NOTE: The data set TMP1.DTC_RETURNS_CLEANED has 8 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_regression",
+  "source_file": "dtc_regression.sas",
+  "source_blob_sha": "5f80362b9436d8a572b4b03fcbde61f6c266aeb7",
+  "source_commit": "d3edee94d2e5516f2c0dc4cf5fcde04aa64d4d8b",
+  "notes": "NOA = (SEQ-CHE+(DLTT+DLC))/LSALE, winsorised at p1/p99, then PROC REG of RET on NOA. Input: 30-row sample of dtc_final_set built in autoexec.sas; libname path rewritten to '.'."
+}
