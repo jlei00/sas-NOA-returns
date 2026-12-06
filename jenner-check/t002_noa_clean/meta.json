@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_noa_clean",
+  "source_file": "dtc_noa_clean.sas",
+  "source_blob_sha": "426e416a5934d99b4110ae35ac0034b0e43f00db",
+  "source_commit": "d3edee94d2e5516f2c0dc4cf5fcde04aa64d4d8b",
+  "notes": "Cleans the raw NOA extract (drops missing, trims CHE at p1/p99 for 2000) and writes CHE2000. Input: 60-row sample of dtc_noa built in autoexec.sas; libname paths rewritten to '.'."
+}

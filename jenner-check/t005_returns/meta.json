@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_returns",
+  "source_file": "dtc_returns.sas",
+  "source_blob_sha": "21b56d5b297f97c1cfab21116359848899577159",
+  "source_commit": "d3edee94d2e5516f2c0dc4cf5fcde04aa64d4d8b",
+  "notes": "Builds January and February return columns per LPERMNO/FDYEAR and merges them. Input: 96-row sample of dtc_returns built in autoexec.sas; libname path rewritten to '.'."
+}

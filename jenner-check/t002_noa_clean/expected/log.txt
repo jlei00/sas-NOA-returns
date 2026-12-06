@@ -1,0 +1,368 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample stand-in for tmp2.dtc_noa (same column names as the project's raw extract) */
+5          libname tmp2 '.';
+NOTE: Library TMP2 assigned path=..
+6          data tmp2.dtc_noa;
+7            input GVKEY :$6. DATADATE CUSIP :$9. CHE MSA SEQ SALE DLTT DLC;
+8            format DATADATE yymmdd10.;
+9            datalines;
+70         ;
+71         run;
+NOTE: DATA TMP2.DTC_NOA
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set TMP2.DTC_NOA has 60 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+72
+73         *Chequala Fuller;
+74         *OMSBA 5270 - Data Translation Challenge;
+75         *August 26, 2022;
+76
+77
+78         *Purpose: This program cleans the NOA raw data by identifying missing observations and removing/replacing them ;
+79         *to omit any outliers or skewness in preparation of preparing data for the model and overall analysis.;
+80
+81
+82         *call out the file path and read in the data file;
+83         libname tmp1 '.';
+NOTE: Library TMP1 assigned path=..
+84         libname tmp2 '.';
+NOTE: Library TMP2 assigned path=..
+85         run;
+86
+87         *read in data file;
+88         data a1; set tmp2.dtc_noa;
+89         FDYEAR = year(DATADATE);
+90
+91         proc print data = a1(obs = 5000); run;
+NOTE: DATA WORK.A1
+
+
+NOTE: There were 60 observations read from the data set TMP2.DTC_NOA.
+NOTE: The data set WORK.A1 has 60 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.A1
+
+
+NOTE: There were 60 observations read from the data set WORK.A1.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+92         proc means; run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+93
+94         *select variables for analysis;
+95         data a2; set a1;
+96         keep GVKEY DATADATE CUSIP CHE MSA SEQ SALE DLTT DLC FDYEAR;
+97
+98         proc print data = a2(obs = 5000); run;
+NOTE: DATA WORK.A2
+
+
+NOTE: There were 60 observations read from the data set WORK.A1.
+NOTE: The data set WORK.A2 has 60 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.A2
+
+
+NOTE: There were 60 observations read from the data set WORK.A2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99
+100        *identify missing observations;
+101        data a3; set a2;
+102        proc univariate; var CHE; run;
+NOTE: DATA WORK.A3
+
+
+NOTE: There were 60 observations read from the data set WORK.A2.
+NOTE: The data set WORK.A3 has 60 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC UNIVARIATE
+103        proc univariate; var MSA; run;
+NOTE: PROC UNIVARIATE
+104        proc univariate; var SEQ; run;
+NOTE: PROC UNIVARIATE
+105        proc univariate; var SALE; run;
+NOTE: PROC UNIVARIATE
+106        proc univariate; var DLTT; run;
+NOTE: PROC UNIVARIATE
+107        proc univariate; var DLC; run;
+NOTE: PROC UNIVARIATE
+108
+109
+110        data a4; set a3;
+111        if CHE ne ".";
+112        if MSA ne ".";
+113        if SEQ ne ".";
+114        if SALE ne ".";
+115        if DLTT ne ".";
+116        if DLC ne ".";
+117
+118
+119        proc print data = a4(obs = 5000); run;
+NOTE: DATA WORK.A4
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      111:11   112:11   113:11   114:12   115:12   116:11
+
+NOTE: There were 60 observations read from the data set WORK.A3.
+NOTE: The data set WORK.A4 has 40 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.A4
+
+
+NOTE: There were 40 observations read from the data set WORK.A4.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+120
+121
+122        *show the outliers;
+123        data a5; set a4;
+124        proc univariate; var CHE; run;
+NOTE: DATA WORK.A5
+
+
+NOTE: There were 40 observations read from the data set WORK.A4.
+NOTE: The data set WORK.A5 has 40 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC UNIVARIATE
+125        proc univariate; var MSA; run;
+NOTE: PROC UNIVARIATE
+126        proc univariate; var SEQ; run;
+NOTE: PROC UNIVARIATE
+127        proc univariate; var SALE; run;
+NOTE: PROC UNIVARIATE
+128        proc univariate; var DLTT; run;
+NOTE: PROC UNIVARIATE
+129        proc univariate; var DLC; run;
+NOTE: PROC UNIVARIATE
+130
+131
+132        proc print data = a5(obs = 5000); run;
+NOTE: PROC PRINT data=WORK.A5
+
+
+NOTE: There were 40 observations read from the data set WORK.A5.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+133
+134
+135        *deal with outliers one year at a time;
+136        data a6; set a5;
+137        data a7; set a6;
+NOTE: DATA WORK.A6
+
+
+NOTE: There were 40 observations read from the data set WORK.A5.
+NOTE: The data set WORK.A6 has 40 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+138        if FDYEAR = 2000;
+139        *if FDYEAR = 2001;
+140        *if FDYEAR = 2002;
+141        *if FDYEAR = 2003;
+142
+143
+144        *proc print data = a7(obs = 5000); *run;
+145
+146
+147        proc univariate noprint; var CHE;
+NOTE: DATA WORK.A7
+
+
+NOTE: There were 40 observations read from the data set WORK.A6.
+NOTE: The data set WORK.A7 has 11 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+148        output p1 = M1CHE p99 = M99CHE out = trim1; *min (1%) and max (99%);
+149
+150        *proc univariate noprint; *var MSA;
+151        *output p1 = M1MSA p99 = M99MSA out = trim1;
+152
+153        *proc univariate noprint; *var SEQ;
+154        *output p1 = M1SEQ p99 = M99SEQ out = trim1;
+155
+156        *proc univariate noprint; *var SALE;
+157        *output p1 = M1SALE p99 = M99SALE out = trim1;
+158
+159        *proc univariate noprint; *var DLTT;
+160        *output p1 = M1DLTT p99 = M99DLTT out = trim1;
+161
+162        *proc univariate noprint; *var DLC;
+163        *output p1 = M1DLC p99 = M99DLC out = trim1;
+164
+165
+166        data a8;
+NOTE: PROC UNIVARIATE
+NOTE: Output dataset WORK.TRIM1 has 1 observations and 2 variables.
+167        if _N_ = 1 then set trim1;
+168        set a7;
+169
+170        *two additional variables have been created (M1AT and M99AT);
+171        *check point: data has been adjusted so it is good to print and check every time an adjustment is made.;
+172        *proc print data = a8(obs = 5000); *run;
+173
+174        data a9; set a8;
+NOTE: DATA WORK.A8
+
+
+NOTE: There were 11 observations read from the data set WORK.A7.
+NOTE: There were 1 observations read from the data set WORK.TRIM1.
+NOTE: The data set WORK.A8 has 11 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+175
+176        *remove the outliers;
+177        data a10; set a9;
+NOTE: DATA WORK.A9
+
+
+NOTE: There were 11 observations read from the data set WORK.A8.
+NOTE: The data set WORK.A9 has 11 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+178        if CHE > M99CHE then CHE = M99CHE;
+179        if CHE < M1CHE then CHE = M1CHE;
+180
+181        *if MSA > M99MSA then MSA = M99MSA;
+182        *if MSA < M1MSA then MSA = M1MSA;
+183
+184        *if SEQ > M99SEQ then SEQ = M99SEQ;
+185        *if SEQ < M1SEQ then SEQ = M1SEQ;
+186
+187        *if SALE > M99SALE then SALE = M99SALE;
+188        *if SALE < M1SALE then SALE = M1SALE;
+189
+190        *if DLTT > M99DLTT then DLTT = M99DLTT;
+191        *if DLTT < M1DLTT then DLTT = M1DLTT;
+192
+193        *if DLC > M99DLC then DLC = M99DLC;
+194        *if DLC < M1DLC then DLC = M1DLC;
+195
+196
+197        *proc print data = a10(obs = 5000); *run;
+198
+199        *remove unneccessary data;
+200        data a11; set a10;
+NOTE: DATA WORK.A10
+
+
+NOTE: There were 11 observations read from the data set WORK.A9.
+NOTE: The data set WORK.A10 has 11 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+201        drop M1CHE M99CHE;
+202        *drop M1MSA M99MSA;
+203        *drop M1SEQ M99SEQ;
+204        *drop M1SALE M99SALE;
+205        *drop M1DLTT M99DLTT;
+206        *drop M1DLC M99DLC;
+207
+208
+209        *proc print data = a11(obs = 5000); *run;
+210
+211
+212        proc univariate; var CHE; run;
+NOTE: DATA WORK.A11
+
+
+NOTE: There were 11 observations read from the data set WORK.A10.
+NOTE: The data set WORK.A11 has 11 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC UNIVARIATE
+213        *proc univariate; *var MSA; *run;
+214        *proc univariate; *var SEQ; *run;
+215        *proc univariate; *var SALE; *run;
+216        *proc univariate; *var DLTT; *run;
+217        *proc univariate; *var DLC; *run;
+218
+219
+220
+221
+222        data a12; set a11;
+223        data a13; set a12;
+NOTE: DATA WORK.A12
+
+
+NOTE: There were 11 observations read from the data set WORK.A11.
+NOTE: The data set WORK.A12 has 11 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+224
+225
+226        *create temporary files of cleaned data by year one variable at a time;
+227        data tmp2.CHE2000; set a13;
+NOTE: DATA WORK.A13
+
+
+NOTE: There were 11 observations read from the data set WORK.A12.
+NOTE: The data set WORK.A13 has 11 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+228        *data tmp2.CHE2001; *set a13;
+229        *data tmp2.CHE2002; *set a13;
+230        *data tmp2.CHE2003; *set a13;
+231
+232        *data tmp2.MSA2000; *set a13;
+233        *data tmp2.MSA2001; *set a13;
+234        *data tmp2.MSA2002; *set a13;
+235        *data tmp2.MSA2003; *set a13;
+236
+237        *data tmp2.SEQ2000; *set a13;
+238        *data tmp2.SEQ2001; *set a13;
+239        *data tmp2.SEQ2002; *set a13;
+240        *data tmp2.SEQ2003; *set a13;
+241
+242        *data tmp2.SALE2000; *set a13;
+243        *data tmp2.SALE2001; *set a13;
+244        *data tmp2.SALE2002; *set a13;
+245        *data tmp2.SALE2003; *set a13;
+246
+247        *data tmp2.DLTT2000; *set a13;
+248        *data tmp2.DLTT2001; *set a13;
+249        *data tmp2.DLTT2002; *set a13;
+250        *data tmp2.DLTT2003; *set a13;
+251
+252        *data tmp2.DLC2000; *set a13;
+253        *data tmp2.DLC2001; *set a13;
+254        *data tmp2.DLC2002; *set a13;
+255        *data tmp2.DLC2003; *set a13;
+256
+NOTE: DATA TMP2.CHE2000
+
+
+NOTE: There were 11 observations read from the data set WORK.A13.
+NOTE: The data set TMP2.CHE2000 has 11 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

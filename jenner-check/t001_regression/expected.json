@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-06T15:33:08.429787Z",
+  "_captured_run_id": "r_270fe97bc3b341ee8f0997268a305201",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TMP1.DTC_FINAL_SET has 30 observations and 11 variables.",
+    "NOTE: The data set WORK.A8 has 30 observations and 12 variables.",
+    "NOTE: PROC REG data=WORK.A8"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

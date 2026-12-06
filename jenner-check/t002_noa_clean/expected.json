@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-06T15:33:13.190996Z",
+  "_captured_run_id": "r_138ce26f521145c8873a207b0ead4579",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TMP2.DTC_NOA has 60 observations and 9 variables.",
+    "NOTE: The data set TMP2.CHE2000 has 11 observations and 10 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

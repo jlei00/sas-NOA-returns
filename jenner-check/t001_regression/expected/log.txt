@@ -1,0 +1,182 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample stand-in for the project's dtc_final_set (30 firm-years, same column names) */
+5          libname tmp1 '.';
+NOTE: Library TMP1 assigned path=..
+6          data tmp1.dtc_final_set;
+7            input GVKEY2 CUSIP :$9. CHE SEQ DLTT DLC SALE RET FDYEAR LSALE LFDYEAR;
+8            datalines;
+39         ;
+40         run;
+NOTE: DATA TMP1.DTC_FINAL_SET
+
+NOTE: Processing inline DATALINES (30 lines)
+
+NOTE: The data set TMP1.DTC_FINAL_SET has 30 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+41
+42         *Chequala Fuller, Taylor Mack, Jomaica Alfiler, and Monica Cao;
+43         *OMSBA 5270 - Data Translation Challenge;
+44         *August 26, 2022;
+45
+46
+47         *Purpose: This program runs the regression model;
+48
+49
+50
+51         *call out the file path and read in the data file;
+52         libname tmp1 '.';
+NOTE: Library TMP1 assigned path=..
+53         run;
+54
+55         *read in data file;
+56         data a1; set tmp1.dtc_final_set;
+57         *proc print data = a1(obs = 5000); *run;
+58
+59         *data a2; *set a1;
+60         *keep GVKEY2 CUSIP CHE MSA SEQ DLTT DLC SALE RET FDYEAR;
+61
+62         data a2; set a1;
+NOTE: DATA WORK.A1
+
+
+NOTE: There were 30 observations read from the data set TMP1.DTC_FINAL_SET.
+NOTE: The data set WORK.A1 has 30 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+63         if CHE ne ".";
+64         if SEQ ne ".";
+65         if DLTT ne ".";
+66         if DLC = "." then DLC = 0;
+67         if SALE ne ".";
+68         if RET = "." then RET = 0;
+69
+70
+71         *calculate the net operating asset (NOA);
+72         data a3; set a2;
+NOTE: DATA WORK.A2
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      63:11   64:11   65:12   66:10   67:12   68:10
+
+NOTE: There were 30 observations read from the data set WORK.A1.
+NOTE: The data set WORK.A2 has 30 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+73         if SALE ne 0;
+74         NOA = (SEQ - CHE  + (DLTT + DLC)) / LSALE;
+75         *proc print data = a3(obs = 500); run;
+NOTE: DATA WORK.A3
+
+
+NOTE: There were 30 observations read from the data set WORK.A2.
+NOTE: The data set WORK.A3 has 30 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+76         proc univariate; var NOA; run;
+NOTE: PROC UNIVARIATE
+77
+78         *remove any missing observations from NOA;
+79         data a4; set a3;
+80         if NOA ne ".";
+81         proc print data = a4(obs = 500); run;
+NOTE: DATA WORK.A4
+
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      80:11
+
+NOTE: There were 30 observations read from the data set WORK.A3.
+NOTE: The data set WORK.A4 has 30 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC PRINT data=WORK.A4
+
+
+NOTE: There were 30 observations read from the data set WORK.A4.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+82
+83         *windsorize NOA before regression;
+84         proc univariate noprint; var NOA;
+85         output p1 = M1NOA p99 = M99NOA out = trim1;
+86
+87
+88         data a5;
+NOTE: PROC UNIVARIATE
+NOTE: Output dataset WORK.TRIM1 has 1 observations and 2 variables.
+89         if _N_ = 1 then set trim1;
+90         set a4;
+91
+92         *two additional variables have been created (M1NOA and M99NOA);
+93         *check point: data has been adjusted so it is good to print and check every time an adjustment is made.;
+94         *proc print data = a8(obs = 5000); *run;
+95
+96         data a6; set a5;
+NOTE: DATA WORK.A5
+
+
+NOTE: There were 30 observations read from the data set WORK.A4.
+NOTE: There were 1 observations read from the data set WORK.TRIM1.
+NOTE: The data set WORK.A5 has 30 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+97
+98         *remove the outliers;
+99         data a7; set a6;
+NOTE: DATA WORK.A6
+
+
+NOTE: There were 30 observations read from the data set WORK.A5.
+NOTE: The data set WORK.A6 has 30 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+100        if NOA > M99NOA then NOA = M99NOA;
+101        if NOA < M1NOA then NOA = M1NOA;
+102
+103
+104        *remove unneccessary data;
+105        data a8; set a7;
+NOTE: DATA WORK.A7
+
+
+NOTE: There were 30 observations read from the data set WORK.A6.
+NOTE: The data set WORK.A7 has 30 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+106        drop M1NOA M99NOA;
+107
+108        proc univariate; var NOA; run;
+NOTE: DATA WORK.A8
+
+
+NOTE: There were 30 observations read from the data set WORK.A7.
+NOTE: The data set WORK.A8 has 30 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC UNIVARIATE
+109
+110
+111        *run the regression model where y = RET and x = NOA;
+112        proc reg;
+113        model RET = NOA;		*y = x;
+114        run;
+115
+NOTE: PROC REG data=WORK.A8
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_fitplot.svg
